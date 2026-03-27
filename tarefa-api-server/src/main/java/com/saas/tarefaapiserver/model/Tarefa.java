@@ -98,9 +98,18 @@ public class Tarefa {
     // E executado AUTOMATICAMENTE pelo JPA ANTES de inserir (persist) no banco.
     // Aqui usamos para preencher a dataCriacao com a data/hora atual.
     // Outros callbacks disponiveis: @PreUpdate, @PostPersist, @PostUpdate, @PreRemove, etc.
+    //
+    // POR QUE inicializar "concluida" aqui?
+    // Quando o JSON enviado pelo cliente nao tem o campo "concluida" (ou envia null),
+    // o Jackson chama setConcluida(null), sobrescrevendo o "= false" do campo.
+    // O @PrePersist garante que o valor sera "false" no banco MESMO que chegue null,
+    // porque e executado pelo JPA logo antes de gerar o INSERT.
     @PrePersist
     protected void onCreate() {
         this.dataCriacao = LocalDateTime.now();
+        if (this.concluida == null) {
+            this.concluida = false;
+        }
     }
 
     // ========== GETTERS E SETTERS ==========
